@@ -1,0 +1,105 @@
+/* SnapNotes — page.css
+ * Injected into the YouTube page (not the shadow root). Styles the Take
+ * Notes chip so it sits natively beside Like / Share, the fixed panel host,
+ * and the layout push while the workspace is docked.
+ */
+
+:root {
+  --snapnotes-w: 560px;
+}
+
+#snapnotes-host {
+  position: fixed;
+  top: var(--ytd-masthead-height, 56px);
+  right: 0;
+  bottom: 0;
+  width: var(--snapnotes-w);
+  z-index: 2400;
+  pointer-events: none; /* inner panel re-enables */
+}
+
+/* Push the whole app left while the workspace is docked open. */
+ytd-app {
+  transition: margin-right 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html.snapnotes-open:not(.snapnotes-overlay) ytd-app {
+  margin-right: var(--snapnotes-w);
+}
+
+/* Live drag: no transition lag while resizing. */
+html.snapnotes-resizing ytd-app {
+  transition: none !important;
+}
+
+/* -------------------------------------------------- Take Notes chip --- */
+
+#snapnotes-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 16px;
+  margin-left: 8px;
+  border: none;
+  border-radius: 18px;
+  background: var(--yt-spec-badge-chip-background, rgba(0, 0, 0, 0.05));
+  color: var(--yt-spec-text-primary, #0f0f0f);
+  font-family: 'Roboto', 'Arial', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 36px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 80ms linear;
+  white-space: nowrap;
+}
+
+#snapnotes-cta:hover {
+  background: var(--yt-spec-button-chip-background-hover, rgba(0, 0, 0, 0.1));
+}
+
+#snapnotes-cta:active {
+  background: var(--yt-spec-touch-response, rgba(0, 0, 0, 0.15));
+}
+
+#snapnotes-cta:focus-visible {
+  outline: 2px solid #065fd4;
+  outline-offset: 2px;
+}
+
+#snapnotes-cta svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+#snapnotes-cta[data-active='true'] {
+  background: var(--yt-spec-text-primary, #0f0f0f);
+  color: var(--yt-spec-general-background-a, #fff);
+}
+
+#snapnotes-cta .snapnotes-cta-dot {
+  display: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f03;
+  animation: snapnotes-dot 1.4s ease-in-out infinite;
+}
+
+#snapnotes-cta[data-auto='true'] .snapnotes-cta-dot {
+  display: inline-block;
+}
+
+@keyframes snapnotes-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ytd-app { transition: none; }
+  #snapnotes-cta { transition: none; }
+  #snapnotes-cta .snapnotes-cta-dot { animation: none; }
+}

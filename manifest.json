@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "SnapNotes - YouTube Study Notes",
+  "version": "2.1.0",
+  "author": "Seam Rahman Kabbo",
+  "description": "Turn YouTube into a learning platform: rich notes, timestamped video-frame snapshots, auto capture, and beautiful exports.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "SnapNotes - toggle the notes panel (Alt+N)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "css": ["styles/page.css"],
+      "js": [
+        "lib/jspdf.umd.min.js",
+        "src/core.js",
+        "src/settings.js",
+        "src/db.js",
+        "src/youtube.js",
+        "src/capture.js",
+        "src/editor.js",
+        "src/zip.js",
+        "src/exporter.js",
+        "src/panel-styles.js",
+        "src/panel.js",
+        "src/cta.js",
+        "src/main.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "permissions": ["storage", "downloads", "scripting"],
+  "host_permissions": ["https://www.youtube.com/*"],
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/*"],
+      "matches": ["https://www.youtube.com/*"]
+    }
+  ],
+  "commands": {
+    "toggle-panel": {
+      "suggested_key": { "default": "Alt+N" },
+      "description": "Toggle the SnapNotes panel"
+    },
+    "take-snapshot": {
+      "suggested_key": { "default": "Alt+S" },
+      "description": "Snap the current video frame into your notes"
+    },
+    "toggle-auto-capture": {
+      "suggested_key": { "default": "Alt+A" },
+      "description": "Toggle Auto Take (interval capture)"
+    }
+  }
+}

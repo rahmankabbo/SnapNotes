@@ -1,0 +1,6 @@
+DejaVu Fonts — bundled for Unicode PDF export.
+
+The DejaVu fonts are a font family based on the Bitstream Vera Fonts and are
+distributed under the Bitstream Vera Fonts license together with a public
+domain dedication for the DejaVu changes. The fonts may be bundled, embedded,
+and redistributed freely. Full terms: https://dejavu-fonts.github.io/License.html
