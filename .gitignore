@@ -19,6 +19,7 @@ Thumbs.db
 # Build / distribution
 dist/
 build/
+.dev-preview-dist/
 
 # Temporary files
 *.tmp

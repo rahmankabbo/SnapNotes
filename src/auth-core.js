@@ -24,6 +24,23 @@
     allowedWebsiteOrigins: ['https://snap-notes-extension.vercel.app'],
   });
 
+  function getRuntimeConfig() {
+    const devOverride =
+      typeof root !== 'undefined' && root && typeof root.SNAPNOTES_DEV_ENV === 'object'
+        ? root.SNAPNOTES_DEV_ENV
+        : null;
+    if (!devOverride) return DEFAULT_CONFIG;
+    return Object.freeze({
+      appUrl: typeof devOverride.appUrl === 'string' && devOverride.appUrl ? devOverride.appUrl : DEFAULT_CONFIG.appUrl,
+      supabaseUrl: DEFAULT_CONFIG.supabaseUrl,
+      supabasePublishableKey: DEFAULT_CONFIG.supabasePublishableKey,
+      allowedWebsiteOrigins:
+        Array.isArray(devOverride.allowedWebsiteOrigins) && devOverride.allowedWebsiteOrigins.length > 0
+          ? devOverride.allowedWebsiteOrigins
+          : DEFAULT_CONFIG.allowedWebsiteOrigins,
+    });
+  }
+
   function bytesToBase64Url(bytes) {
     let binary = '';
     for (let i = 0; i < bytes.length; i += 1) {
@@ -420,6 +437,7 @@
     AUTH_SESSION_KEY,
     AUTH_PENDING_KEY,
     DEFAULT_CONFIG,
+    getRuntimeConfig,
     generatePkceHandshake,
     buildExtensionAuthUrl,
     parseCallbackUrl,

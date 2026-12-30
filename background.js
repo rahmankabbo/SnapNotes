@@ -21,10 +21,11 @@ importScripts('src/auth-core.js');
   'use strict';
 
   const AuthCore = self.SnapNotesAuthCore;
+  const runtimeConfig = AuthCore.getRuntimeConfig();
   const auth = AuthCore.createAuthController({
     storage: chrome.storage.local,
     fetchImpl: fetch.bind(self),
-    config: AuthCore.DEFAULT_CONFIG,
+    config: runtimeConfig,
   });
 
   const COMMANDS = ['toggle-panel', 'take-snapshot', 'toggle-auto-capture'];
@@ -147,7 +148,7 @@ importScripts('src/auth-core.js');
 
   // Website -> Extension direct handoff via externally_connectable (only opaque code + state, NEVER tokens)
   chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {
-    const allowedOrigins = AuthCore.DEFAULT_CONFIG.allowedWebsiteOrigins;
+    const allowedOrigins = runtimeConfig.allowedWebsiteOrigins;
     const senderOrigin = sender?.origin || '';
     if (!allowedOrigins.includes(senderOrigin)) {
       sendResponse({ ok: false, error: 'Untrusted origin.' });
