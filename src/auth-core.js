@@ -407,7 +407,7 @@
       const record = await getStoredRecord();
       if (record?.session?.access_token) {
         try {
-          const endpoint = `${String(config.supabaseUrl).replace(/\/+$/, '')}/auth/v1/logout`;
+          const endpoint = `${String(config.supabaseUrl).replace(/\/+$/, '')}/auth/v1/logout?scope=local`;
           await fetchImpl(endpoint, {
             method: 'POST',
             headers: {

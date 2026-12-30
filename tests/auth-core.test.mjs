@@ -197,7 +197,7 @@ await test('Logout revokes token and preserves settings & local notes completely
 
   let logoutHit = false;
   const mockFetch = async (url) => {
-    logoutHit = url.endsWith('/auth/v1/logout');
+    logoutHit = url.endsWith('/auth/v1/logout?scope=local');
     return { ok: true, status: 204, async json() { return {}; } };
   };
 
