@@ -31,6 +31,7 @@
         "lib/jspdf.umd.min.js",
         "src/core.js",
         "src/settings.js",
+        "src/auth.js",
         "src/db.js",
         "src/youtube.js",
         "src/capture.js",
@@ -45,8 +46,15 @@
       "run_at": "document_end"
     }
   ],
-  "permissions": ["storage", "downloads", "scripting"],
-  "host_permissions": ["https://www.youtube.com/*"],
+  "permissions": ["storage", "downloads", "scripting", "identity"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://snap-notes-extension.vercel.app/*",
+    "https://xlhcmtantefahrgpzuyd.supabase.co/*"
+  ],
+  "externally_connectable": {
+    "matches": ["https://snap-notes-extension.vercel.app/*"]
+  },
   "web_accessible_resources": [
     {
       "resources": ["fonts/*"],

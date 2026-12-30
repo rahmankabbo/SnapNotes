@@ -939,6 +939,10 @@
           ${options.map(([v, l]) => `<button type="button" data-val="${v}" aria-pressed="${v === current}">${l}</button>`).join('')}
         </div>`;
       this._openSheet('Settings', `
+        <div class="sn-field" data-auth-section style="padding-bottom:12px;border-bottom:1px solid var(--sn-border,rgba(128,128,128,0.18))">
+          <div class="sn-field-label">SnapNotes Account <span class="sn-field-hint">Notes &amp; screenshots stay 100% local</span></div>
+          <div data-auth-body style="margin-top:6px;font-size:12.5px;opacity:0.85">Checking account status…</div>
+        </div>
         <div class="sn-field">
           <div class="sn-field-label">Appearance <span class="sn-field-hint">Follow YouTube or override</span></div>
           ${seg('theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], s.theme)}
@@ -972,7 +976,95 @@
         <div class="sn-danger-zone">
           <button class="sn-danger-btn" data-danger>Delete all notes &amp; screenshots</button>
         </div>`, (body) => {
+        const authBody = body.querySelector('[data-auth-body]');
+        const renderAuthState = (st) => {
+          if (!authBody || !authBody.isConnected) return;
+          if (st?.authenticated) {
+            authBody.innerHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <div>
+                  <div style="font-weight:600">${util.escapeHtml(st.email || 'Signed in')}</div>
+                  <div class="sn-field-hint">${st.verified ? 'Verified account · Local-first storage' : 'Connected'}</div>
+                </div>
+                <button type="button" class="sn-btn secondary" data-auth-act="logout">Log out</button>
+              </div>`;
+          } else {
+            authBody.innerHTML = `
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <span class="sn-field-hint">Sign in to activate your free account.</span>
+                  <button type="button" class="sn-btn primary" data-auth-act="signin">Sign in</button>
+                </div>
+                <div data-auth-code-row hidden style="display:flex;gap:6px;margin-top:4px">
+                  <input type="text" data-auth-code-input placeholder="Paste 1-time code…" aria-label="One-time pairing code" style="flex:1;min-width:0;padding:5px 8px;border-radius:6px;border:1px solid var(--sn-border,rgba(128,128,128,0.25));background:transparent;color:inherit;font-size:12px">
+                  <button type="button" class="sn-btn primary" data-auth-act="submit-code">Connect</button>
+                </div>
+              </div>`;
+          }
+        };
+
+        if (SN.auth) {
+          renderAuthState(SN.auth.getCachedStatus());
+          SN.auth.getStatus().then(renderAuthState).catch(() => {});
+        } else if (authBody) {
+          authBody.textContent = 'Account sign-in unavailable.';
+        }
+
         body.addEventListener('click', (e) => {
+          const authAct = e.target.closest('[data-auth-act]')?.dataset.authAct;
+          if (authAct === 'signin' && SN.auth) {
+            const btn = e.target.closest('[data-auth-act]');
+            btn.disabled = true;
+            btn.textContent = 'Opening…';
+            SN.auth.signIn().then((res) => {
+              if (res?.ok && res.status?.authenticated) {
+                renderAuthState(res.status);
+                this.toast({ kind: 'success', text: 'SnapNotes account connected' });
+              } else if (res?.pendingTab) {
+                btn.disabled = false;
+                btn.textContent = 'Sign in';
+                const row = body.querySelector('[data-auth-code-row]');
+                if (row) row.hidden = false;
+                this.toast({ kind: 'info', text: 'Finish sign-in in the opened tab' });
+              } else {
+                btn.disabled = false;
+                btn.textContent = 'Sign in';
+                if (!res?.cancelled) {
+                  this.toast({ kind: 'error', text: res?.error || 'Sign-in could not be completed' });
+                }
+              }
+            });
+            return;
+          }
+          if (authAct === 'submit-code' && SN.auth) {
+            const input = body.querySelector('[data-auth-code-input]');
+            const code = input?.value?.trim();
+            if (!code) return;
+            const btn = e.target.closest('[data-auth-act]');
+            btn.disabled = true;
+            btn.textContent = 'Connecting…';
+            SN.auth.completeWithCode(code).then((res) => {
+              if (res?.ok && res.status?.authenticated) {
+                renderAuthState(res.status);
+                this.toast({ kind: 'success', text: 'SnapNotes account connected' });
+              } else {
+                btn.disabled = false;
+                btn.textContent = 'Connect';
+                this.toast({ kind: 'error', text: res?.error || 'Invalid or expired code' });
+              }
+            });
+            return;
+          }
+          if (authAct === 'logout' && SN.auth) {
+            const btn = e.target.closest('[data-auth-act]');
+            btn.disabled = true;
+            btn.textContent = 'Logging out…';
+            SN.auth.logout().then((res) => {
+              renderAuthState(res?.status);
+              this.toast({ kind: 'info', text: 'Signed out — local notes remain intact' });
+            });
+            return;
+          }
           const segBtn = e.target.closest('.sn-seg button');
           if (segBtn) {
             const group = segBtn.closest('.sn-seg');
